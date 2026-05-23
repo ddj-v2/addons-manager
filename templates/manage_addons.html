@@ -38,8 +38,6 @@
                             placeholder="{{ _('Search by Package Name') }}"
                         >
                     </div>
-
-                    <div class="section__table-container">
                         <table class="data-table section__table" id="activate-package-list">
                             <colgroup>
                                 <col class="col--package" style="width: 50%;">
@@ -74,8 +72,6 @@
                                 {% endfor %}
                             </tbody>
                         </table>
-                    </div>
-
                     <script>
                         document.addEventListener('DOMContentLoaded', function () {
                             const searchInput = document.getElementById('packageSearch');
