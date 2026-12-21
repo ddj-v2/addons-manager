@@ -1,6 +1,84 @@
 {% extends "manage_base.html" %}
 {% block manage_content %}
-<div class="main">
+<style>
+    .addons-manager,
+    .addons-manager .section,
+    .addons-manager .section__header {
+        min-width: 0;
+    }
+    .addons-manager .activate-package-item {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .addons-manager .activate-package-item input {
+        flex: 1 1 200px;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+    .addons-manager .package-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        width: 100%;
+    }
+    .addons-manager .package-actions .button {
+        flex: 1 1 auto;
+        margin: 0;
+        white-space: normal;
+    }
+    .addons-manager #packageSearch {
+        width: 100%;
+        max-width: 320px;
+        box-sizing: border-box;
+    }
+    .addons-manager #activate-package-list {
+        width: 100%;
+        table-layout: fixed;
+    }
+    .addons-manager .col--package {
+        overflow-wrap: anywhere;
+    }
+    @media (max-width: 640px) {
+        .addons-manager .activate-package-item {
+            flex-direction: column;
+        }
+        .addons-manager .activate-package-item input,
+        .addons-manager .activate-package-item .button {
+            flex: none;
+            width: 100%;
+            margin: 0;
+        }
+        .addons-manager #packageSearch {
+            max-width: none;
+        }
+        .addons-manager #activate-package-list,
+        .addons-manager #activate-package-list tbody,
+        .addons-manager #activate-package-list tr,
+        .addons-manager #activate-package-list td {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .addons-manager #activate-package-list colgroup,
+        .addons-manager #activate-package-list thead {
+            display: none;
+        }
+        .addons-manager #activate-package-list tr {
+            padding: 12px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        .addons-manager #activate-package-list td {
+            padding: 8px 10px;
+            border: 0;
+        }
+        .addons-manager .package-actions .button {
+            min-height: 44px;
+            flex: 1 1 90px;
+        }
+    }
+</style>
+<div class="main addons-manager">
     <div class="section">
         <div class="section__header">
             <h1 class="section__title" data-heading>{{ _('addons manager') }}</h1>
@@ -34,7 +112,6 @@
                             type="text"
                             id="packageSearch"
                             class="input"
-                            style="width: 240px;"
                             placeholder="{{ _('Search by Package Name') }}"
                         >
                     </div>
@@ -63,7 +140,7 @@
                                             {% endif %}
                                         </td>
                                         <td class="col--actions">
-                                            <form method="post" class="activate-package-form" style="display: inline-flex; width: 100%; gap: 5px;">
+                                            <form method="post" class="activate-package-form package-actions">
                                                 <input type="hidden" name="package_name" value="{{ package }}">
                                                 <button type="submit" name="action" value="check_version" class="primary button">
                                                     {{ _('Check version') }}
