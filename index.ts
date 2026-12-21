@@ -419,8 +419,13 @@ export default class AddonsManagerService extends Service {
 
     private async getLockedPackages(config: ReturnType<typeof AddonsManagerService.Config>): Promise<string[]> {
         try {
-            const data = await fs.readFile(config.pathToHydro + ADDON_LOCKED_JSON, 'utf-8');
-            return JSON.parse(data);
+            const data = JSON.parse(await fs.readFile(config.pathToHydro + ADDON_LOCKED_JSON, 'utf-8'));
+
+            if (Array.isArray(data) && !data.includes('hydrooj')) {
+              data.push('hydrooj');
+            }
+            
+            return data;
         } catch {
             return [];
         }
