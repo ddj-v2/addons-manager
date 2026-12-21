@@ -27,6 +27,16 @@
         margin: 0;
         white-space: normal;
     }
+    .addons-manager .package-actions .check-version-button {
+        background: #6b7280;
+        border-color: #6b7280;
+        color: #fff;
+    }
+    .addons-manager .package-actions .check-version-button:hover,
+    .addons-manager .package-actions .check-version-button:focus-visible {
+        background: #4b5563;
+        border-color: #4b5563;
+    }
     .addons-manager #packageSearch {
         width: 100%;
         max-width: 320px;
@@ -36,7 +46,8 @@
         width: 100%;
         table-layout: fixed;
     }
-    .addons-manager .col--package {
+    .addons-manager #activate-package-list td.col--package {
+        white-space: normal;
         overflow-wrap: anywhere;
     }
     @media (max-width: 640px) {
@@ -65,14 +76,35 @@
             display: none;
         }
         .addons-manager #activate-package-list tr {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 8px;
             padding: 12px 0;
             border-bottom: 1px solid #ddd;
         }
         .addons-manager #activate-package-list td {
+            position: static;
+            float: none;
+            height: auto;
+            min-width: 0;
+            white-space: normal;
+            overflow-wrap: anywhere;
             padding: 8px 10px;
             border: 0;
         }
+        .addons-manager #activate-package-list .package-actions {
+            position: static;
+            float: none;
+            height: auto;
+            margin: 0;
+            box-sizing: border-box;
+        }
         .addons-manager .package-actions .button {
+            position: static;
+            box-sizing: border-box;
+            min-width: 0;
+            max-width: 100%;
+            height: auto;
             min-height: 44px;
             flex: 1 1 90px;
         }
@@ -142,7 +174,7 @@
                                         <td class="col--actions">
                                             <form method="post" class="activate-package-form package-actions">
                                                 <input type="hidden" name="package_name" value="{{ package }}">
-                                                <button type="submit" name="action" value="check_version" class="primary button">
+                                                <button type="submit" name="action" value="check_version" class="button check-version-button">
                                                     {{ _('Check version') }}
                                                 </button>
 
