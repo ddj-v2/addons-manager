@@ -22,3 +22,10 @@ addons: 個插件
 search addons: 搜尋插件
 upvotes: 讚數
 addon market github repo: 插件市場 GitHub 儲存庫
+Check version: 查詢版本
+Installed version: 當前版本
+Latest version: 最新版本
+Unknown version: 未知
+Unable to read installed version: 無法讀取已安裝版本
+No npm package available for version lookup: 此套件沒有可查詢的 npm 套件名稱
+Unable to fetch latest version from npm: 無法從 npm 取得最新版本

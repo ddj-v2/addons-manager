@@ -52,18 +52,30 @@
                             <tbody>
                                 {% for package in packages %}
                                     <tr data-package="{{ package }}">
-                                        <td class="col--package">{{ package }}</td>
+                                        <td class="col--package">
+                                            {{ package }}
+                                            {% if versionPackage == package and versions %}
+                                                <div role="status" aria-live="polite">
+                                                    <div>{{ _('Installed version') }}: {{ versions.current or _('Unknown version') }}</div>
+                                                    <div>{{ _('Latest version') }}: {{ versions.latest or _('Unknown version') }}</div>
+                                                    {% if versions.error %}<div>{{ _(versions.error) }}</div>{% endif %}
+                                                </div>
+                                            {% endif %}
+                                        </td>
                                         <td class="col--actions">
                                             <form method="post" class="activate-package-form" style="display: inline-flex; width: 100%; gap: 5px;">
                                                 <input type="hidden" name="package_name" value="{{ package }}">
+                                                <button type="submit" name="action" value="check_version" class="primary button">
+                                                    {{ _('Check version') }}
+                                                </button>
 
                                                 {% if package not in lockedPackages %}
-                                                    <button type="submit" name="action" value="delete" style="background-color: #ff0000;  width: 45%;" class="expanded primary button">
+                                                    <button type="submit" name="action" value="delete" style="background-color: #ff0000;" class="primary button">
                                                         {{ _('delete') }}
                                                     </button>
                                                 {% endif %}
 
-                                                <button type="submit" name="action" value="update" style="width: 45%;" class="expanded primary button">
+                                                <button type="submit" name="action" value="update" class="primary button">
                                                     {{ _('update') }}
                                                 </button>
                                             </form>

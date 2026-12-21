@@ -26,6 +26,7 @@ const LOG_PREFIX = '[Addons Manager]';
 // Types
 type CommandResult = { success: boolean; message?: string };
 type PackageInfo = { name: string; version: string };
+type PackageVersions = { current: string | null; latest: string | null; error: string | null };
 type PackageAction = 'add' | 'delete' | 'update';
 type PackageOperation = PackageInfo & { action: PackageAction };
 type ManagerResponse = {
@@ -36,6 +37,7 @@ type ManagerResponse = {
 };
 
 type AddonsManagerModel = {
+    getPackageVersions: (name: string) => Promise<PackageVersions>;
     manageAddon: (action: PackageAction, name: string, version?: string) => Promise<CommandResult>;
     localUpdate: (name: string) => Promise<CommandResult>;
     localDelete: (name: string) => Promise<CommandResult>;
@@ -98,6 +100,18 @@ class AddonsManagerHandler extends Handler {
 
     async post() {
         const body = this.request.body;
+        if (body.action === 'check_version') {
+            const response = await this.getManagerResponse();
+            const name = body.package_name;
+            if (!response.packages.includes(name)) {
+                throw new UserFacingError('Package is not installed');
+            }
+            const versions = await AddonsManagerHandler.model.getPackageVersions(name);
+            this.response.template = TEMPLATE_NAME;
+            this.response.body = { ...response, versionPackage: name, versions };
+            this.renderHTML(this.response.template, { title: 'manage_addons' });
+            return;
+        }
         const pkg: PackageOperation = {
             name: body['package_name'],
             version: body['package_version'] || '',
@@ -308,6 +322,7 @@ export default class AddonsManagerService extends Service {
 
     private createModel(config: ReturnType<typeof AddonsManagerService.Config>): AddonsManagerModel {
         return {
+            getPackageVersions: (name) => this.getPackageVersions(name, config),
             manageAddon: (action, name, version = '') => this.manageAddon(action, name, version, config),
             localUpdate: (name) => this.localUpdate(name, config),
             localDelete: (name) => this.localDelete(name, config),
@@ -316,6 +331,38 @@ export default class AddonsManagerService extends Service {
             getLockedPackages: () => this.getLockedPackages(config),
             localPackageName: (name) => this.extractLocalPackageName(name, config),
         };
+    }
+
+    private async getPackageVersions(
+        name: string,
+        config: ReturnType<typeof AddonsManagerService.Config>
+    ): Promise<PackageVersions> {
+        const versions: PackageVersions = { current: null, latest: null, error: null };
+        let packageName = name;
+        try {
+            const manifestPath = path.isAbsolute(name)
+                ? path.join(name, 'package.json')
+                : require.resolve(`${name}/package.json`, { paths: [config.pathToHydro, __dirname] });
+            const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf-8'));
+            versions.current = typeof manifest.version === 'string' ? manifest.version : null;
+            packageName = manifest.name || name;
+        } catch {
+            versions.error = 'Unable to read installed version';
+        }
+        if (!PackageValidator.checkNpmPackageName(packageName)) {
+            versions.error = versions.error || 'No npm package available for version lookup';
+            return versions;
+        }
+        try {
+            const res = await superagent
+                .get(`https://registry.npmjs.org/${encodeURIComponent(packageName)}/latest`)
+                .timeout({ response: 5000, deadline: 10000 });
+            if (typeof res.body?.version !== 'string') throw new Error('Missing version');
+            versions.latest = res.body.version;
+        } catch {
+            versions.error = versions.error || 'Unable to fetch latest version from npm';
+        }
+        return versions;
     }
 
     private async manageAddon(
